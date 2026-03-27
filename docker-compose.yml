@@ -1,0 +1,64 @@
+services:
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "no"]
+    ports:
+      - "6379:6379"
+
+  node-a:
+    build:
+      context: .
+      dockerfile: deployments/docker/Dockerfile
+    command: ["--config", "/app/configs/docker-node-a.yaml"]
+    depends_on:
+      - redis
+    ports:
+      - "8080:8080"
+      - "8081:8081"
+      - "7946:7946"
+
+  node-b:
+    build:
+      context: .
+      dockerfile: deployments/docker/Dockerfile
+    command: ["--config", "/app/configs/docker-node-b.yaml"]
+    depends_on:
+      - redis
+    ports:
+      - "8082:8080"
+      - "8083:8081"
+      - "7947:7946"
+
+  node-c:
+    build:
+      context: .
+      dockerfile: deployments/docker/Dockerfile
+    command: ["--config", "/app/configs/docker-node-c.yaml"]
+    depends_on:
+      - redis
+    ports:
+      - "8084:8080"
+      - "8085:8081"
+      - "7948:7946"
+
+  prometheus:
+    image: prom/prometheus:v3.3.1
+    volumes:
+      - ./deployments/docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      - node-a
+      - node-b
+      - node-c
+
+  grafana:
+    image: grafana/grafana:12.0.2
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - ./deployments/docker/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus

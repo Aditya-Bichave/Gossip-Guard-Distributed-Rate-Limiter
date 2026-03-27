@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gossip-guard
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: gossip-guard
+  template:
+    metadata:
+      labels:
+        app: gossip-guard
+    spec:
+      containers:
+        - name: gossip-guard
+          image: gossip-guard:latest
+          args:
+            - --config
+            - /app/configs/docker-node-a.yaml
+          ports:
+            - containerPort: 8081
+            - containerPort: 8080
+            - containerPort: 7946
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080

@@ -1,0 +1,40 @@
+name: Bug report
+description: Report a reproducible defect in Gossip-Guard.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What happened, and what did you expect instead?
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: Share the exact steps, config, or request flow needed to reproduce the problem.
+      placeholder: |
+        1. Start the stack with...
+        2. Send request...
+        3. Observe...
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Include commit/branch, OS, Go version, and whether Docker/Redis was involved.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Paste relevant logs, stack traces, or screenshots.
+

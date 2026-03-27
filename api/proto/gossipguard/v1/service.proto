@@ -1,0 +1,105 @@
+syntax = "proto3";
+
+package gossipguard.v1;
+
+option go_package = "github.com/adity/gossip-guard/api/gen/gossipguard/v1;gossipguardv1";
+
+message Descriptor {
+  string key = 1;
+  string value = 2;
+}
+
+message AppliedPolicy {
+  string id = 1;
+  string algorithm = 2;
+  uint64 limit = 3;
+  uint64 burst = 4;
+  uint64 refill_rate_per_sec = 5;
+  uint64 window_ms = 6;
+  bool shadow = 7;
+  string scope = 8;
+  uint64 version = 9;
+}
+
+message CheckRequest {
+  string tenant_id = 1;
+  string service = 2;
+  string route = 3;
+  string method = 4;
+  string principal = 5;
+  string source_ip = 6;
+  repeated Descriptor descriptors = 7;
+  uint64 cost = 8;
+  int64 now_unix_ms = 9;
+  bool shadow = 10;
+  string idempotency_key = 11;
+  bool debug = 12;
+}
+
+message CheckResponse {
+  bool allowed = 1;
+  string reason = 2;
+  uint64 remaining = 3;
+  uint64 retry_after_ms = 4;
+  int64 reset_at_unix_ms = 5;
+  AppliedPolicy applied_policy = 6;
+  int64 observed_at_unix_ms = 7;
+  bool shadow_enforced = 8;
+  bool degraded = 9;
+  string degraded_reason = 10;
+  map<string, string> debug = 11;
+}
+
+message CheckBatchRequest {
+  repeated CheckRequest requests = 1;
+}
+
+message CheckBatchResponse {
+  repeated CheckResponse responses = 1;
+}
+
+message GetPolicyRequest {
+  string policy_id = 1;
+}
+
+message GetPolicyResponse {
+  AppliedPolicy policy = 1;
+}
+
+message ListPeersRequest {}
+
+message Peer {
+  string node_id = 1;
+  string address = 2;
+  string zone = 3;
+  string region = 4;
+  string version = 5;
+  uint64 config_epoch = 6;
+  double load = 7;
+  bool healthy = 8;
+  bool draining = 9;
+  int64 updated_at_unix_ms = 10;
+  string state = 11;
+}
+
+message ListPeersResponse {
+  repeated Peer peers = 1;
+}
+
+message HealthRequest {}
+
+message HealthResponse {
+  string status = 1;
+  bool redis_ok = 2;
+  bool gossip_ok = 3;
+  uint64 config_epoch = 4;
+  string mode = 5;
+}
+
+service GossipGuard {
+  rpc Check(CheckRequest) returns (CheckResponse);
+  rpc CheckBatch(CheckBatchRequest) returns (CheckBatchResponse);
+  rpc GetPolicy(GetPolicyRequest) returns (GetPolicyResponse);
+  rpc ListPeers(ListPeersRequest) returns (ListPeersResponse);
+  rpc Health(HealthRequest) returns (HealthResponse);
+}

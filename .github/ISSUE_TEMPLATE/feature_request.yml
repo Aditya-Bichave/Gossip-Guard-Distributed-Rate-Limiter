@@ -1,0 +1,34 @@
+name: Feature request
+description: Propose an enhancement for Gossip-Guard.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or opportunity
+      description: What gap are you trying to solve?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Describe the desired behavior, API, or workflow.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: List any alternatives, tradeoffs, or constraints you have already considered.
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Link relevant docs, ADRs, benchmarks, or prior discussion.
+

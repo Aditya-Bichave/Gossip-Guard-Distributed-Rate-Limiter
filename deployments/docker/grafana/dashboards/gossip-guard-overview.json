@@ -1,0 +1,62 @@
+{
+  "title": "Gossip-Guard Overview",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Checks by Outcome",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "targets": [
+        {
+          "expr": "sum by (outcome) (rate(gossip_guard_checks_total[1m]))",
+          "legendFormat": "{{outcome}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Redis Eval Latency",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.99, sum by (le, algorithm) (rate(gossip_guard_redis_eval_latency_seconds_bucket[1m])))",
+          "legendFormat": "p99 {{algorithm}}"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Peer Count",
+      "gridPos": { "h": 6, "w": 6, "x": 0, "y": 8 },
+      "targets": [
+        {
+          "expr": "avg(gossip_guard_peer_count)"
+        }
+      ]
+    },
+    {
+      "type": "stat",
+      "title": "Degraded Mode",
+      "gridPos": { "h": 6, "w": 6, "x": 6, "y": 8 },
+      "targets": [
+        {
+          "expr": "max(gossip_guard_degraded_mode_active)"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Request Cost",
+      "gridPos": { "h": 6, "w": 12, "x": 12, "y": 8 },
+      "targets": [
+        {
+          "expr": "rate(gossip_guard_request_cost_total[1m])",
+          "legendFormat": "cost/sec"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+* text=auto eol=lf
+
+*.exe binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+
+api/gen/**/*.pb.go linguist-generated=true
+

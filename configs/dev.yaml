@@ -1,0 +1,67 @@
+server:
+  node_id: node-a
+  grpc_listen_address: ":8081"
+  admin_listen_address: ":8080"
+  mode: strict
+  version: dev
+  environment: local
+  region: local
+  zone: local-a
+  redis_timeout: 20ms
+  graceful_drain: 30s
+
+redis:
+  address: "127.0.0.1:6379"
+  key_prefix: "gg:v1"
+  max_retries: 1
+  pool_size: 64
+  min_idle_conns: 8
+  dial_timeout: 200ms
+  read_timeout: 5ms
+  write_timeout: 5ms
+
+gossip:
+  bind_address: "0.0.0.0"
+  advertise_address: "127.0.0.1"
+  bind_port: 7946
+  join: []
+  probe_interval: 500ms
+  gossip_interval: 200ms
+  push_pull_interval: 10s
+
+degraded:
+  default_decision: fail_closed
+  allow_low_risk_open: true
+  emergency_capacity: 50
+  emergency_refill_per_sec: 10
+  redis_latency_shed: 100ms
+
+policies:
+  - id: global-api-key-minute
+    version: 1
+    algorithm: fixed_window
+    limit: 1000
+    window: 1m
+    burst: 1000
+    match:
+      tenant_id: "*"
+      principal: "*"
+  - id: login-route-tight
+    version: 1
+    algorithm: token_bucket
+    limit: 20
+    burst: 40
+    refill_per_second: 1
+    match:
+      route: "/v1/login"
+      method: "POST"
+  - id: tenant-write-budget
+    version: 1
+    algorithm: fixed_window
+    limit: 100
+    window: 1s
+    burst: 100
+    match:
+      tenant_id: "tenant-a"
+      route: "/v1/widgets"
+      method: "POST"
